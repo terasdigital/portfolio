@@ -1,70 +1,40 @@
-"use client";
+import { getTestimonials } from "@/lib/testimonials";
+import PortfolioImage from "./PortfolioImage";
+import TestimonialCarousel from "./TestimonialCarousel";
 
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Autoplay, EffectFade } from "swiper/modules";
+export default async function Testimonials() {
+  const testimonials = await getTestimonials();
 
-interface Testimonial {
-  id: number;
-  name: string;
-  role: string;
-  feedback: string;
-  avatar_url: string;
-}
+  if (!testimonials.length) return null;
 
-export default function Testimonials() {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const { data, error } = await supabase.from("testimonials").select("*");
-      if (error) console.error(error);
-      else setTestimonials(data || []);
-    }
-    fetchData();
-  }, []);
+  const cards = testimonials.map(({ id, avatar_url, name, role, feedback, project }) => (
+    <div className="testimonial-card" key={id}>
+      <figure>
+        <blockquote>{feedback}</blockquote>
+        <figcaption>
+          <div className="testimonial-avatar">
+            <PortfolioImage src={avatar_url} sizes="44px"
+              fallback={<span aria-hidden="true">{name.trim().slice(0, 1).toUpperCase()}</span>} />
+          </div>
+          <div>
+            <strong>{name}</strong>
+            {role && <p>{role}</p>}
+            {project && <p>{project.title}</p>}
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  ));
 
   return (
-    <section>
-      <h2 className="pt-20 sm:pt-25 pb-5 text-2xl sm:text-4xl font-bold text-center">
-        Testimonials
-      </h2>
-      <p className="text-center">
-        The best results aren't just seen - they're felt. Here's what people
-        who've worked with me have to say.
-      </p>
-      <div>
-        <Swiper
-          pagination={{ clickable: true }}
-          modules={[Pagination, Autoplay, EffectFade]}
-          spaceBetween={50}
-          slidesPerView={1}
-          loop
-          effect="fade"
-          autoplay={{ delay: 4000, disableOnInteraction: false }}
-        >
-          {testimonials.map((t) => (
-            <SwiperSlide key={t.id}>
-              <div>
-                {/* Avatar */}
-                <img src={t.avatar_url} alt={t.name} />
-                {/* Feedback */}
-                <div>
-                  <p>
-                    <span>"</span>
-                    {t.feedback}
-                    <span>"</span>
-                  </p>
-                  <div>
-                    <p>{t.name}</p>
-                    <p>{t.role}</p>
-                  </div>
-                </div>
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+    <section id="testimonials" className="section" aria-labelledby="testimonials-title">
+      <div className="site-container">
+        <div className="section-heading">
+          <h2 id="testimonials-title">What clients <em>say</em></h2>
+        </div>
+        {cards.length === 1 ? cards[0] : (
+          <TestimonialCarousel key={testimonials.map(({ id }) => id).join(",")} cards={cards} />
+        )}
       </div>
     </section>
   );

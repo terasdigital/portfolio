@@ -1,231 +1,89 @@
-"use client";
-
 import Image from "next/image";
-import { use, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import ProjectCard from "@/components/projectcard";
 import Link from "next/link";
-import Testimonials from "@/components/Testimonials";
+import { Suspense } from "react";
+import { Code, Globe, Layout, Zap } from "react-feather";
 import ContactSection from "@/components/ContactSection";
+import ProjectGrid from "@/components/ProjectGrid";
+import SocialLinks from "@/components/SocialLinks";
+import Testimonials from "@/components/Testimonials";
+import { getProjects } from "@/lib/portfolio";
+import { name } from "@/lib/site";
+import portrait from "../../public/foto-porto4.png";
 
-import {
-  Linkedin,
-  GitHub,
-  Figma,
-  Globe,
-  Settings,
-  Link as LinkIcon,
-  Copy,
-  Mail,
-} from "react-feather";
+const services = [
+  { Icon: Layout, title: "Landing Pages", description: "Give a new product, service, or campaign a focused page that makes the next step clear to visitors." },
+  { Icon: Globe, title: "Business Websites", description: "Show what your business offers and make it easy for interested customers to get in touch." },
+  { Icon: Code, title: "Web Apps & Integrations", description: "Build custom forms, dashboards, and interfaces that work with your existing tools and data." },
+  { Icon: Zap, title: "Website Improvements", description: "Refresh an existing site with clearer navigation, better mobile layouts, or faster load times." },
+];
 
-interface Project {
-  id: number;
-  title: string;
-  category: string;
-  image_url: string;
+async function RecentProjects() {
+  const projects = await getProjects(3);
+  return <ProjectGrid projects={projects} />;
 }
 
 export default function Home() {
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  useEffect(() => {
-    async function fetchProjects() {
-      const { data, error } = await supabase.from("projects").select("*");
-      if (error) console.error(error);
-      else setProjects(data || []);
-    }
-    fetchProjects();
-  }, []);
-
   return (
-    <div className="font-sans grid grid-rows-[1fr_auto] min-h-screen w-full overflow-x-hidden">
-      <main className="px-8 md:px-16 pb-14 pt-24 gap-16 max-w-screen-lg mx-auto sm:px-10">
-        <div className="max-md:text-center max-md:mx-auto flex justify-around items-center w-full flex-wrap-reverse">
-          <div>
-            <h1 className="sm:text-lg">Hi, I am </h1>
-            <p className="hidden md:block md:text-xl sm:mb-4 font-semibold text-[#C93F53]">
-              Adhitya Ramadhan Putra
-            </p>
-            <p className="whitespace-pre text-3xl sm:text-5xl md:text-7xl font-bold">
-              {"Frontend\n\tDeveloper"}
-            </p>
-            <p className="m-2 sm:text-md md:text-lg text-sm">
-              passionate about building modern web apps <br />
-              with Next.js & TypeScript.
-            </p>
-            <p className="mt-4">
-              <a
-                href="https://wa.me/6282298935964"
-                className="bg-[#C93F53] text-[#f5f5f5] px-4 py-2 rounded-md hover:bg-[#7B1E22] font-bold"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Hire Me
-              </a>
-            </p>
-          </div>
-          <div className="text-center hidden md:block">
-            <Image
-              src="/foto-porto4.png"
-              alt="Profile Picture"
-              width={300}
-              height={300}
-              className="w-full max-w-[300px] h-auto mx-auto"
-            />
-            <a
-              href="https://linkedin.com/in/adhitya-ramadhan-putra-b60a66b2"
-              className="hover:text-[#C93F53]"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Linkedin className="inline m-2" />
-            </a>
-            <a
-              href="https://github.com/terasdigital"
-              className="hover:text-[#C93F53]"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <GitHub className="inline m-2" />
-            </a>
-            <a
-              href="mailto:adhityarp.app@gmail.com"
-              className="hover:text-[#C93F53]"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Mail className="inline m-2" />
-            </a>
-          </div>
-        </div>
-        <div id="services">
-          <h1 className="font-bold text-center text-2xl sm:text-4xl pt-20 sm:pt-25 pb-5">
-            Services
-          </h1>
-          <p className="text-center">
-            Every websites has a story - and my goal is to turn that story into
-            a beautiful and intuitive digital experience. I design and build
-            modern, responsive web interface using <b>React</b> and{" "}
-            <b>Next.js</b>, focusing on clean design, smooth interactions, and
-            enjoyable user experiences across all devices.
+    <main id="main" tabIndex={-1}>
+      <section className="site-container hero" aria-labelledby="intro-title">
+        <div className="hero-copy">
+          <p className="eyebrow hero-name">{name}</p>
+          <h1 id="intro-title">Websites for <em>your business</em></h1>
+          <p className="hero-description">
+            I’m a freelance web developer. I build landing pages, business websites, and web apps for small businesses and independent teams.
           </p>
-          <div className="grid grid-cols-[repeat(auto-fit,_minmax(250px,_1fr))] gap-6 pt-10">
-            <div className="bg-[#D1EEF2] p-4 text-center rounded-3xl text-[#C93F53]">
-              <Figma className="inline mb-2" />
-              <h1 className="font-semibold my-2">UI/UX Design</h1>
-              <p>
-                I design clean and intuitive interfaces focused on usability,
-                consistency, and user satisfaction
-              </p>
-            </div>
-            <div className="bg-[#D1EEF2] p-4 text-center rounded-3xl text-[#C93F53]">
-              <Globe className="inline mb-2" />
-              <h1 className="font-semibold my-2">Web Development</h1>
-              <p>
-                I build responsive and high-performance website using{" "}
-                <b>React</b>,<b>Next.js</b>, and <b>Tailwind CSS</b>
-              </p>
-            </div>
-            <div className="bg-[#D1EEF2] p-4 text-center rounded-3xl text-[#C93F53]">
-              <LinkIcon className="inline mb-2" />
-              <h1 className="font-semibold my-2">Frontend Integration</h1>
-              <p>
-                I connect APIs and backend systems to create dynamic,
-                data-driven, and interactive web experience
-              </p>
-            </div>
-            <div className="bg-[#D1EEF2] p-4 text-center rounded-3xl text-[#C93F53]">
-              <Settings className="inline mb-2" />
-              <h1 className="font-semibold my-2">Website Optimization</h1>
-              <p>
-                I optimize loading speed, SEO, and accessibility for better
-                performance and smoother user experience
-              </p>
-            </div>
-            <div className="bg-[#D1EEF2] p-4 text-center rounded-3xl text-[#C93F53]">
-              <Copy className="inline mb-2" />
-              <h1 className="font-semibold my-2">Component Base Development</h1>
-              <p>
-                I create reusable, scalable UI components for efficient and
-                maintainable web applications
-              </p>
-            </div>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#contact">Discuss a Project</a>
+            <a className="button button-outline" href="#projects">View My Work</a>
           </div>
+          <SocialLinks />
         </div>
-        <div id="projects">
-          <h1 className="font-bold text-center text-2xl sm:text-4xl pt-20 sm:pt-25 pb-5">
-            My Projects
-          </h1>
-          <p className="text-center">
-            Here are some of my projects that showcase my skills in UI/UX
-          </p>
-          <div>
-            {projects.length > 0 ? (
-              projects.map((project) => (
-                <ProjectCard key={project.id} {...project} />
-              ))
-            ) : (
-              <p>Loading projects...</p>
-            )}
-            <p className="text-center">
-              <Link
-                href="/projects"
-                className="hover:text-[#C93F53] font-semibold"
-              >
-                {" "}
-                See more
-              </Link>
-            </p>
+        <figure className="portrait-panel">
+          <Image
+            src={portrait}
+            alt={name}
+            priority
+            sizes="(max-width: 24rem) 76vw, (max-width: 40rem) 296px, (max-width: 56rem) 37vw, 360px"
+          />
+        </figure>
+      </section>
+
+      <section id="services" className="site-container section services-section" aria-labelledby="services-title">
+        <div className="section-heading">
+          <p className="eyebrow">Services</p>
+          <h2 id="services-title">What I can <em>build for you</em></h2>
+        </div>
+        <ul className="services-list">
+          {services.map(({ Icon, title, description }) => (
+            <li key={title}>
+              <Icon size={22} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="projects" className="section work-section" aria-labelledby="work-title">
+        <div className="site-container">
+          <div className="section-heading section-heading-with-action">
+            <div>
+              <p className="eyebrow">Portfolio</p>
+              <h2 id="work-title">Recent <em>projects</em></h2>
+            </div>
+            <Link className="button button-outline" href="/projects">All Projects</Link>
           </div>
+          <Suspense fallback={<p className="data-state" role="status">Loading projects…</p>}>
+            <RecentProjects />
+          </Suspense>
         </div>
-        <div id="testimonials">
-          <Testimonials />
-        </div>
-        <div id="contact">
-          <ContactSection />
-        </div>
-      </main>
-      <footer className="flex flex-wrap justify-center sm:justify-between gap-3 sm:gap-15 items-center bg-gray-100 px-5 text-[12px] pb-3 ">
-        <Image
-          aria-hidden
-          src="/logo-porto.png"
-          alt=""
-          width={150}
-          height={150}
-          className="max-sm:w-20 max-sm:h-auto"
-        />
-        <p className="max-sm:order-3">
-          &copy; {new Date().getFullYear()}{" "}
-          <span className="font-semibold">Adhitya Ramadhan Putra</span>
-        </p>
-        <div>
-          <a
-            href="https://linkedin.com/in/adhitya-ramadhan-putra-b60a66b2"
-            className="hover:text-[#C93F53]"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Linkedin className="inline m-2 max-sm:w-5 max-sm:h-auto" />
-          </a>
-          <a
-            href="https://github.com/terasdigital"
-            className="hover:text-[#C93F53]"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <GitHub className="inline m-2 max-sm:w-5 max-sm:h-auto" />
-          </a>
-          <a
-            href="mailto:adhityarp.app@gmail.com"
-            className="hover:text-[#C93F53]"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Mail className="inline m-2" />
-          </a>
-        </div>
-      </footer>
-    </div>
+      </section>
+
+      <Suspense fallback={null}>
+        <Testimonials />
+      </Suspense>
+
+      <ContactSection />
+    </main>
   );
 }

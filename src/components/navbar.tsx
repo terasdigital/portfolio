@@ -1,55 +1,61 @@
 "use client";
 
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import SidebarMenu from "@/components/sidebar";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "react-feather";
+import Wordmark from "./Wordmark";
 
-export default function Navbar() {
+const links = [
+  { href: "/#services", label: "Services" },
+  { href: "/#projects", label: "Work" },
+];
+
+export default function Navbar({ children }: { children?: ReactNode }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  function closeMenu() {
+    setOpen(false);
+  }
+
   return (
-    <div className="flex items-center justify-around text-center fixed top-0 left-0 right-0 z-50 shadow-lg shadow-[#DE758E]/10 bg-[#f5f5f5]/55 backdrop-blur-md">
-      <Link href="/#">
-        <Image
-          src="/logo-porto.png"
-          alt="logo"
-          width={150}
-          height={150}
-          className="max-sm:w-[120px] max-sm:h-auto"
-        />
-      </Link>
-      {/* <Image
-        src="/logo-dark.png"
-        alt="logo"
-        width={150}
-        height={150}
-        className="hidden dark:block"
-      /> */}
-      <div className="md:flex gap-5 items-center hidden">
-        <Link href="/" className="hover:text-[#C93F53]">
-          Home
-        </Link>
-        <Link href="/#services" className="hover:text-[#C93F53]">
-          Services
-        </Link>
-        <Link href="/#projects" className="hover:text-[#C93F53]">
-          Projects
-        </Link>
-        <Link href="/#testimonials" className="hover:text-[#C93F53]">
-          Testimonials
-        </Link>
-        <Link href="/#contact" className="hover:text-[#C93F53]">
-          Contact
-        </Link>
-        <a
-          href="/files/CV-porto.pdf"
-          download="CV-porto.pdf"
-          className="bg-[#C93F53] text-[#f5f5f5] px-4 py-2 rounded-md hover:bg-[#7B1E22] font-bold"
+    <header className="site-header" onKeyDown={(event) => {
+      if (open && event.key === "Escape") {
+        closeMenu();
+        toggle.current?.focus();
+      }
+    }}>
+      <div className="site-container header-inner">
+        <Wordmark onClick={closeMenu} />
+        <button
+          ref={toggle}
+          className="nav-toggle"
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="site-navigation"
+          onClick={() => setOpen(!open)}
         >
-          Download CV
-        </a>
+          {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+        </button>
+        <nav id="site-navigation" className="site-navigation" aria-label="Main navigation" data-open={open}
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a")) closeMenu();
+          }}>
+          {links.map(({ href, label }) => (
+            <Link key={href} href={href}
+              aria-current={label === "Work" && pathname === "/projects" ? "true" : undefined}>
+              {label}
+            </Link>
+          ))}
+          {children}
+          <Link className="button button-primary nav-contact" href="/#contact">
+            Discuss a Project
+          </Link>
+        </nav>
       </div>
-      <div className="md:hidden">
-        <SidebarMenu />
-      </div>
-    </div>
+    </header>
   );
 }
